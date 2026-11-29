@@ -92,6 +92,10 @@ A reel can return metadata without speech or a successful transcript. Check `tra
 
 Use `--help` with either script for all CLI options. Output files are replaced when the same path is reused. If charged events or prices are unavailable, the script links to the run in Apify Console without estimating a charge.
 
+## No-code: n8n workflow
+
+Prefer automation without Python? [`n8n/reels-transcripts-to-google-sheets.json`](n8n/reels-transcripts-to-google-sheets.json) is a ready-made n8n workflow: every Monday it transcribes the latest Reels of the accounts you choose and adds one row per reel (hook, transcript, plays, likes, comments) to Google Sheets, updating rows instead of duplicating them. Import it in n8n (**⋯ → Import from file**), add your Apify token as a **Bearer Auth** credential and pick your sheet. It uses a plain HTTP Request node, so it also works on n8n Cloud.
+
 ## Cost and free credits
 
 The Actor charges **$0.006 per delivered transcript**, including the hook and the first two minutes of audio. Apify's upstream Instagram Reel Scraper is billed separately at approximately **$0.0026 per reel**. That makes a typical short, transcribed reel about **$0.0086**, before other platform usage.
