@@ -1,0 +1,357 @@
+{
+  "name": "Competitor Instagram Reels → transcripts & hooks → Google Sheets (weekly)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "1e318035-3b78-4dd8-a0b8-c7c692e00e03",
+      "name": "Every Monday 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4fb9dce1-b5ac-4214-8ccf-3107974db072",
+      "name": "Run now (test)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1bcd429-08b0-4462-a737-690cac3d6b61",
+              "name": "profiles",
+              "value": "hubspot, garyvee",
+              "type": "string"
+            },
+            {
+              "id": "d7f66612-68b7-410b-a4d5-61521954f3ef",
+              "name": "maxReelsPerProfile",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "944fd532-9dc6-44d1-8421-bf9e9db416f4",
+              "name": "onlyPostsNewerThan",
+              "value": "7 days",
+              "type": "string"
+            },
+            {
+              "id": "4328127e-af33-496b-b0a9-cb5ca84b3701",
+              "name": "aiSummary",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e51d6724-4fba-44d7-aff3-3f17ba6cba32",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/zait_dioses~instagram-reels-transcript-scraper/run-sync-get-dataset-items?timeout=300",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ profiles: $json.profiles.split(',').map(p => p.trim().replace(/^@/, '')).filter(Boolean), maxReelsPerProfile: $json.maxReelsPerProfile, onlyPostsNewerThan: $json.onlyPostsNewerThan, skipPinnedPosts: true, transcribe: true, skipLicensedMusic: false, aiSummary: $json.aiSummary }) }}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "97181870-4845-4bdc-8d7b-6dfbb09bd11c",
+      "name": "Transcribe reels (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e53978ac-96d8-4b4e-a5ca-759585186d81",
+              "name": "Checked on",
+              "value": "={{ $now.toISODate() }}",
+              "type": "string"
+            },
+            {
+              "id": "dff3aca5-da06-4d95-8d1c-b365bae2aeb9",
+              "name": "Account",
+              "value": "={{ $json.ownerUsername }}",
+              "type": "string"
+            },
+            {
+              "id": "59ce254e-b4b4-469a-a297-50068ee76e7c",
+              "name": "Reel URL",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "2b770bff-bf43-4572-b332-ab53afa96586",
+              "name": "Posted",
+              "value": "={{ $json.timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "50eeb63b-fc25-4536-abf0-7ceeff90e553",
+              "name": "Hook (first 3s)",
+              "value": "={{ $json.hook || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "88261e38-c953-45fb-91da-a458ab4c8152",
+              "name": "Transcript",
+              "value": "={{ $json.transcript || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "99efec84-10cf-4847-98b6-c7abddf2e544",
+              "name": "Plays",
+              "value": "={{ $json.playCount }}",
+              "type": "string"
+            },
+            {
+              "id": "83f03d60-fe0e-472c-9909-ba63d22f63f0",
+              "name": "Likes",
+              "value": "={{ $json.likeCount }}",
+              "type": "string"
+            },
+            {
+              "id": "36447322-409a-4127-a046-03e02311e32f",
+              "name": "Comments",
+              "value": "={{ $json.commentCount }}",
+              "type": "string"
+            },
+            {
+              "id": "8026ec3b-7a02-455b-836a-779dd7d82b09",
+              "name": "Language",
+              "value": "={{ $json.transcriptLanguage || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ba8ff9d2-1a7c-4aa2-8c27-8ba33c1477d7",
+              "name": "Status",
+              "value": "={{ $json.transcriptStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "2dd325a6-00b7-4bf9-8486-1c317f1f07ff",
+              "name": "Caption",
+              "value": "={{ $json.caption || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "7491763e-7f87-4c52-9bc7-e2c7eff7663a",
+              "name": "AI summary",
+              "value": "={{ $json.aiSummary || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dbc42e2f-e5ad-4f67-a31c-4a52635457ed",
+      "name": "Sheet columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Reel URL"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "30d0fb12-793a-480d-afca-8a9599529ab0",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Competitor Reels → transcripts & hooks → Google Sheets\n\nEvery Monday this workflow pulls the latest Instagram Reels of the accounts you follow, transcribes what is said, extracts the **hook** (the first ~3 seconds of speech) and adds one row per reel to a Google Sheet. Reels already in the sheet are updated, not duplicated.\n\nUse it to see which openings get the most plays in your niche, or to keep a searchable archive of a competitor's videos.\n\n**Cost:** the transcription runs on Apify ([Instagram Reels Transcript Scraper](https://apify.com/zait_dioses/instagram-reels-transcript-scraper)) from $0.006 per reel. Apify's free plan includes $5/month, roughly 500 reels.",
+        "height": 420,
+        "width": 520,
+        "color": 4
+      },
+      "id": "bcf23b90-49d6-4770-9306-7f926f4fed76",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Settings\n- **profiles**: public Instagram usernames, comma-separated (with or without @)\n- **maxReelsPerProfile**: reels per account per run\n- **onlyPostsNewerThan**: `7 days`, `30 days` or a date like `2026-11-01`\n- **aiSummary**: `true` adds a short AI summary, topics and tone ($0.003 per reel)",
+        "height": 260,
+        "width": 300,
+        "color": 7
+      },
+      "id": "bafc4386-aea6-4951-8603-b25a3154a1c5",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Apify credential\nCreate a free account at apify.com, copy your API token from **Console → Settings → API & Integrations**, and add it here as a **Bearer Auth** credential.\n\nThe call waits until the run finishes (up to 5 min), so keep `maxReelsPerProfile` modest.",
+        "height": 260,
+        "width": 300,
+        "color": 7
+      },
+      "id": "2182806b-9bbe-4bfb-8b44-3ec15bd9d99b",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Google Sheet\nCreate a sheet with this header row:\n`Checked on | Account | Reel URL | Posted | Hook (first 3s) | Transcript | Plays | Likes | Comments | Language | Status | Caption | AI summary`\n\nPick it in the node. **Reel URL** is the key, so re-runs update rows instead of duplicating them.",
+        "height": 260,
+        "width": 320,
+        "color": 7
+      },
+      "id": "ca8e96a9-e5d2-44ea-b16a-11347acfd52e",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 8:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now (test)": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Transcribe reels (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe reels (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Sheet columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet columns": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
