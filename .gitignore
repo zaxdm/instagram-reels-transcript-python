@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated exports and reports; keep documentation and fictional examples.
+*.csv
+*.json
+*.md
+!README.md
+!examples/*.json
+!examples/*.md

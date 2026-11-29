@@ -1,0 +1,42 @@
+[
+  {
+    "reelId": "fictional-001",
+    "shortCode": "EXAMPLE_REEL_01",
+    "url": "https://www.instagram.com/reel/EXAMPLE_REEL_01/",
+    "ownerUsername": "example_creator",
+    "timestamp": "2026-11-20T15:00:00Z",
+    "caption": "Un cambio sencillo para tu próximo reel. #contenido #reels",
+    "hashtags": ["contenido", "reels"],
+    "durationSeconds": 22.4,
+    "playCount": 48000,
+    "likeCount": 2400,
+    "commentCount": 96,
+    "usesOriginalAudio": true,
+    "hook": "Tu primer segundo está espantando clientes.",
+    "transcript": "Tu primer segundo está espantando clientes. Si empiezas presentándote, tardas demasiado en explicar qué ofreces. Abre con el problema que resuelves, muestra un ejemplo y termina con una sola invitación.",
+    "transcriptLanguage": "es",
+    "audioSeconds": 22.4,
+    "transcriptStatus": "ok",
+    "aiStatus": "disabled"
+  },
+  {
+    "reelId": "fictional-002",
+    "shortCode": "EXAMPLE_REEL_02",
+    "url": "https://www.instagram.com/reel/EXAMPLE_REEL_02/",
+    "ownerUsername": "example_creator",
+    "timestamp": "2026-11-19T18:30:00Z",
+    "caption": "Prueba una idea por video. #contenido #marketing",
+    "hashtags": ["contenido", "marketing"],
+    "durationSeconds": 18.1,
+    "playCount": 12500,
+    "likeCount": 625,
+    "commentCount": 25,
+    "usesOriginalAudio": true,
+    "hook": "No necesitas publicar todos los días.",
+    "transcript": "No necesitas publicar todos los días. Necesitas saber qué pregunta responde cada video. Elige una duda que recibas seguido, resuélvela con un ejemplo y revisa si la gente lo guarda.",
+    "transcriptLanguage": "es",
+    "audioSeconds": 18.1,
+    "transcriptStatus": "ok",
+    "aiStatus": "disabled"
+  }
+]
