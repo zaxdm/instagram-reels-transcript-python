@@ -12,4 +12,5 @@ venv/
 *.md
 !README.md
 !examples/*.json
+!n8n/*.json
 !examples/*.md
