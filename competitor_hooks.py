@@ -98,10 +98,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         token = get_token()
         profiles = list(dict.fromkeys(args.profiles))
-        items, run = run_actor(build_input(profiles, [], args.max), token)
+        items, charge_summary = run_actor(build_input(profiles, [], args.max), token)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(render_report(items, profiles), encoding="utf-8")
-        print_summary(items, run, args.out)
+        print_summary(items, charge_summary, args.out)
     except Exception as exc:
         message = str(exc)
         if "token" in locals() and token:

@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from apify_cost import actor_charge_summary
+
 ACTOR = "zait_dioses/instagram-reels-transcript-scraper"
 TOKEN_URL = "https://console.apify.com/settings/integrations"
 Reel = dict[str, Any]
@@ -105,7 +107,7 @@ def build_input(
     return run_input
 
 
-def run_actor(run_input: dict[str, Any], token: str) -> tuple[list[Reel], dict[str, Any]]:
+def run_actor(run_input: dict[str, Any], token: str) -> tuple[list[Reel], str]:
     try:
         from apify_client import ApifyClient
     except ImportError as exc:
@@ -118,7 +120,9 @@ def run_actor(run_input: dict[str, Any], token: str) -> tuple[list[Reel], dict[s
     dataset_id = run.get("defaultDatasetId")
     if not dataset_id:
         raise RuntimeError("The completed Actor run has no defaultDatasetId.")
-    return list(client.dataset(dataset_id).iterate_items()), run
+    items = list(client.dataset(dataset_id).iterate_items())
+    charge_summary = actor_charge_summary(client, ACTOR, run.get("id"), has_items=bool(items))
+    return items, charge_summary
 
 
 def save_items(items: list[Reel], path: Path) -> None:
@@ -142,17 +146,13 @@ def save_items(items: list[Reel], path: Path) -> None:
             })
 
 
-def print_summary(items: list[Reel], run: dict[str, Any], path: Path) -> None:
+def print_summary(items: list[Reel], charge_summary: str, path: Path) -> None:
     transcribed = sum(
         item.get("transcriptStatus") == "ok" and bool(item.get("transcript"))
         for item in items
     )
     print(f"Saved {len(items)} reels to {path}; {transcribed} with a transcript.")
-    cost = run.get("usageTotalUsd")
-    if isinstance(cost, (int, float)) and not isinstance(cost, bool):
-        print(f"Actor run cost: ${cost:.4f} USD (upstream scraper charges may be separate).")
-    else:
-        print("Run cost was not returned; check Billing in Apify Console.")
+    print(charge_summary)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -173,9 +173,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--out must end in .csv or .json.")
     try:
         token = get_token()
-        items, run = run_actor(build_input(args.profile, args.url, args.max, args.since, args.summary), token)
+        items, charge_summary = run_actor(build_input(args.profile, args.url, args.max, args.since, args.summary), token)
         save_items(items, args.out)
-        print_summary(items, run, args.out)
+        print_summary(items, charge_summary, args.out)
     except Exception as exc:
         # SDK errors can contain request details. Never echo the API token.
         message = str(exc)

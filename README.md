@@ -45,7 +45,7 @@ Illustrative console output (the amount is an example, not a live quote):
 
 ```text
 Saved 2 reels to reels.csv; 2 with a transcript.
-Actor run cost: $0.0120 USD (upstream scraper charges may be separate).
+Charged events: reel-transcript x 2. Estimated Actor charge: $0.0120 USD (list price; paid plans get a discount). The upstream Instagram scraper and platform usage are billed separately.
 ```
 
 Example dataset row, shortened for readability:
@@ -80,7 +80,7 @@ Example report, using the same fictional data:
 | Tu primer segundo está espantando clientes. | 48,000 | 2,400 | 5.20% | [Reel](https://www.instagram.com/reel/EXAMPLE_REEL_01/) |
 | No necesitas publicar todos los días. | 12,500 | 625 | 5.20% | [Reel](https://www.instagram.com/reel/EXAMPLE_REEL_02/) |
 
-Engagement rate means `(likes + comments) / plays × 100`, not engagement per follower. Missing counts or zero plays produce `—`. High views can suggest patterns to test; they do not establish that the hook caused the result. Study the structure and write your own opening.
+Engagement rate means `(likes + comments) / plays x 100`, not engagement per follower. Missing counts or zero plays produce `—`. High views can suggest patterns to test; they do not establish that the hook caused the result. Study the structure and write your own opening.
 
 See the [complete sample report](examples/hooks-report.md).
 
@@ -90,17 +90,17 @@ Both scripts skip pinned posts to focus on recent reels, detect the spoken langu
 
 A reel can return metadata without speech or a successful transcript. Check `transcriptStatus`: for example, `ok`, `no_speech`, `skipped_too_long` or `error: …`. Private or unavailable reels may be absent. The printed count is the number of dataset rows, not the number requested. Missing hooks are shown as `—` in the report.
 
-Use `--help` with either script for all CLI options. Output files are replaced when the same path is reused. If no cost is present in the run object, the script tells you to check Apify Console.
+Use `--help` with either script for all CLI options. Output files are replaced when the same path is reused. If charged events or prices are unavailable, the script links to the run in Apify Console without estimating a charge.
 
 ## Cost and free credits
 
 The Actor charges **$0.006 per delivered transcript**, including the hook and the first two minutes of audio. Apify's upstream Instagram Reel Scraper is billed separately at approximately **$0.0026 per reel**. That makes a typical short, transcribed reel about **$0.0086**, before other platform usage.
 
-Apify's free plan provides **$5 per month**. A practical estimate is **around 500 short reels**, without AI summaries: `500 × ($0.006 + $0.0026) = $4.30`. This is a credit allowance, not unlimited free transcription. Other account usage, platform charges and rate changes affect how far it goes.
+Apify's free plan provides **$5 per month**. A practical estimate is **around 500 short reels**, without AI summaries: `500 x ($0.006 + $0.0026) = $4.30`. This is a credit allowance, not unlimited free transcription. Other account usage, platform charges and rate changes affect how far it goes.
 
 Each started minute beyond two minutes adds $0.003. An optional successful AI summary adds $0.003 per reel. Metadata-only rows, such as reels with no speech, cost $0.001 from this Actor. Failed downloads or transcriptions have no Actor event charge; upstream billing still follows its own rules.
 
-The console reports `usageTotalUsd` only when the Actor run returns it. That figure may exclude the separate upstream scraper run. Check the [Actor's current pricing and input options](https://apify.com/zait_dioses/instagram-reels-transcript-scraper) and your Apify billing before larger runs. Actor ID: `V328gLzbNWeG8F8FG`.
+The console estimates the Actor charge from refreshed `chargedEventCounts` and the Actor's latest pay-per-event prices at the FREE tier (list price; paid plans get a discount). It waits up to about ten seconds for delayed event counts when rows were returned. `usageTotalUsd` is platform usage, not the Actor event charge. The upstream scraper and platform usage are billed separately. Check the [Actor's current pricing and input options](https://apify.com/zait_dioses/instagram-reels-transcript-scraper) and your Apify billing before larger runs. Actor ID: `V328gLzbNWeG8F8FG`.
 
 ## Offline checks
 

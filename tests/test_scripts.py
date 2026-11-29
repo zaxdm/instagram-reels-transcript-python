@@ -28,8 +28,14 @@ class ScriptTests(unittest.TestCase):
         self.output = Path(self.directory.name)
         self.client = MagicMock()
         self.client.actor.return_value.call.return_value = {
-            "status": "SUCCEEDED", "defaultDatasetId": "fake-dataset", "usageTotalUsd": 0.012,
+            "id": "fake-run", "status": "SUCCEEDED", "defaultDatasetId": "fake-dataset",
+            "usageTotalUsd": 0.0001,
         }
+        self.client.run.return_value.get.return_value = {"chargedEventCounts": {"reel-transcript": 2}}
+        self.client.actor.return_value.get.return_value = {"pricingInfos": [{
+            "pricingModel": "PAY_PER_EVENT",
+            "pricingPerEvent": {"actorChargeEvents": {"reel-transcript": {"eventPriceUsd": 0.006}}},
+        }]}
         # A new iterator is needed for each dataset read.
         self.client.dataset.return_value.iterate_items.side_effect = lambda: iter(SAMPLE)
         self.factory = MagicMock(return_value=self.client)
@@ -53,7 +59,9 @@ class ScriptTests(unittest.TestCase):
         ])
         self.assertEqual(result, 0, stderr)
         self.factory.assert_called_once_with("offline-test-token")
-        self.client.actor.assert_called_once_with(transcribe.ACTOR)
+        self.assertEqual(self.client.actor.call_count, 2)
+        self.client.actor.assert_called_with(transcribe.ACTOR)
+        self.client.run.assert_called_once_with("fake-run")
         payload = self.client.actor.return_value.call.call_args.kwargs["run_input"]
         self.assertEqual(payload, {
             "profiles": ["example_creator"], "reelUrls": [SAMPLE[0]["url"]],
@@ -70,6 +78,7 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(json.loads(rows[0]["hashtags"]), SAMPLE[0]["hashtags"])
         self.assertIn("2 with a transcript", stdout)
         self.assertIn("$0.0120 USD", stdout)
+        self.assertNotIn("$0.0001", stdout)
 
     def test_url_only_json_preserves_all_fields(self) -> None:
         output = self.output / "nested" / "reels.json"
@@ -84,8 +93,10 @@ class ScriptTests(unittest.TestCase):
     def test_hooks_cli_ranks_by_plays(self) -> None:
         self.client.dataset.return_value.iterate_items.side_effect = lambda: iter(reversed(SAMPLE))
         output = self.output / "hooks.md"
-        result, _, stderr = self.call_cli(hooks.main, ["example_creator", "second_creator", "--max", "12", "--out", str(output)])
+        result, stdout, stderr = self.call_cli(hooks.main, ["example_creator", "second_creator", "--max", "12", "--out", str(output)])
         self.assertEqual(result, 0, stderr)
+        self.assertIn("Estimated Actor charge: $0.0120 USD", stdout)
+        self.assertNotIn("$0.0001", stdout)
         report = output.read_text(encoding="utf-8")
         self.assertLess(report.index(SAMPLE[0]["hook"]), report.index(SAMPLE[1]["hook"]))
         self.assertEqual(report.count("5.20%"), 2)
@@ -191,11 +202,16 @@ class ScriptTests(unittest.TestCase):
         self.factory.assert_not_called()
 
     def test_missing_cost_and_transcript_count(self) -> None:
+        self.client.run.return_value.get.side_effect = RuntimeError("unavailable")
+        charge_summary = transcribe.actor_charge_summary(
+            self.client, transcribe.ACTOR, "fake-run", has_items=True,
+        )
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
-            transcribe.print_summary([SAMPLE[0], {"transcriptStatus": "no_speech", "transcript": None}], {}, Path("reels.csv"))
+            transcribe.print_summary([SAMPLE[0], {"transcriptStatus": "no_speech", "transcript": None}], charge_summary, Path("reels.csv"))
         self.assertIn("1 with a transcript", stdout.getvalue())
-        self.assertIn("Run cost was not returned", stdout.getvalue())
+        self.assertIn("Charged events unavailable", stdout.getvalue())
+        self.assertIn("https://console.apify.com/actors/runs/fake-run", stdout.getvalue())
 
     def test_errors_redact_token(self) -> None:
         self.client.actor.return_value.call.side_effect = RuntimeError("failure offline-test-token")
